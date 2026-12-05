@@ -1,6 +1,6 @@
 {
   "name": "sonilo",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Generate licensed music, sound effects, mixed videos, translated subtitles, and dubbing with Sonilo Platform via the hosted MCP server at api.sonilo.com. Works from text, a video URL, or a local file. Sign in with a Sonilo Platform account on first connect.",
   "author": {
     "name": "Sonilo",
