@@ -1,6 +1,6 @@
 ---
 name: sonilo-workflows
-description: Create licensed music, sound effects, mixed videos, translated subtitles, and dubbed videos with a Sonilo Platform account, from text, a media URL, or a local file. Check cash balance, usage, and trial allowance, preserve speech, request variants or stems, and retrieve existing tasks. Use whenever "Sonilo" comes up, or the user wants music, sound effects, subtitles, or dubbing for a video.
+description: Create licensed music, sound effects, mixed videos, translated subtitles, and dubbed videos with a Sonilo Platform account, from text, a media URL, or a local file. Check cash balance and usage, preserve speech, request variants or stems, and retrieve existing tasks. Use whenever "Sonilo" comes up, or the user wants music, sound effects, subtitles, or dubbing for a video.
 ---
 
 # Sonilo Workflows
@@ -25,13 +25,13 @@ including `get_generation_task` and `create_upload_url`.
 - Never direct users to `sonilo.com` for plugin authentication. Never ask for
   passwords, API keys, one-time codes, or MFA codes.
 - After validating any media inputs, call `get_account_services` before a new
-  generation to check service availability and trial allowance. Check both
+  generation to check service availability. Check both
   the connected tools and `available_services`; describe an unavailable feature
   honestly instead of silently substituting a different paid operation.
   `analyze_video` uses the service key `video_analysis` and
   `generate_video_subtitles` uses `proofread`; other generation tools in the
   routing table use their tool name as the service key.
-- For account, balance, trial, or insufficient-credit questions, read
+- For account, balance, free-credit, or insufficient-credit questions, read
   [account and links](references/account-and-links.md). `get_usage` reports
   historical spending, not the remaining balance.
 
@@ -103,7 +103,7 @@ request.
 | A dubbed video per requested language | `dubbing` |
 | A creative brief for a video | `analyze_video` (also potentially charged) |
 | A URL for a local video, audio, or subtitle file | `create_upload_url` |
-| Cash balance, available services, and trial counts | `get_account_services` |
+| Cash balance and available services | `get_account_services` |
 | Historical usage and spend | `get_usage` |
 | Progress or results of an existing task | `get_generation_task` |
 
@@ -119,8 +119,7 @@ Do not add a paid analysis step just to choose a generation tool.
   during speech. Use `keep_original_sound=true` instead when the user wants
   all original audio retained. Do not pass options to tools lacking them.
 - **Variants:** use the requested `variants_num` in one supported tool call;
-  default to one. Multiple variants consume more credits and are not covered
-  by a single-run trial. A free-only request does not authorize paid variants.
+  default to one. Multiple variants consume more credits. A free-only request does not authorize paid variants.
   Return a separately labeled link for each actual result, not repeated links
   to the first result.
 - **Stems:** set `stems=true` on `text_to_music` or `video_to_music` only when
@@ -138,7 +137,7 @@ Do not add a paid analysis step just to choose a generation tool.
   defaults. Ask only for missing information that affects the requested
   result or charge, and do not invent parameters or prices.
 
-For subtitle review, dubbing, free previews, and returning to finish a full
+For subtitle review, dubbing, and returning to finish a full
 video, read [dubbing and continuation](references/dubbing.md).
 
 ## Run or retrieve a task
@@ -171,7 +170,7 @@ video, read [dubbing and continuation](references/dubbing.md).
 - On failure, report the actual error and refund status. Say “not started” or
   “not charged” only when the response establishes that; otherwise say the
   status is unknown. Never fabricate media, balances, refunds, or trial counts.
-- After a successful trial, briefly explain the relevant next action, such as
+- After a successful result, briefly explain the relevant next action, such as
   reviewing subtitles or requesting the full video using existing account
   access. Do not automatically start more work or turn this into an upsell.
 - Keep account, task, and media details scoped to the authenticated user.

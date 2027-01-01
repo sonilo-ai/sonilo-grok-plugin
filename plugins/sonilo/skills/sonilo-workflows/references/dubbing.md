@@ -5,7 +5,7 @@
 1. For “translate the subtitles first; I will correct them,” use
    `generate_video_subtitles` only. It may consume credits; it produces SRT
    files, not a dubbed video. Check that the `proofread` service is available
-   before submitting; its trial runs are listed under `proofread` too.
+   before submitting.
 2. Return the source transcript and target-language SRT URLs actually present
    in the result. Report warnings without claiming the files are invalid
    unless the service says so. Wait for the user's review before dubbing.
@@ -30,14 +30,10 @@
   `generate_video_subtitles.languages` takes a list. Do not copy local MCP
   parameter types or its `video_path` options; local files go through
   `create_upload_url`.
-- A free dubbing preview is conditional on current account eligibility, a
-  single target language, and no supplied subtitles. Check
-  `trial.dubbing.remaining`; never promise every user a free preview.
-- The eligible first call processes up to the first 15 seconds. A free-only
-  request does not authorize a normal charged call when eligibility is absent,
-  exhausted, unknown, or incompatible with multiple languages or scripts.
-  Explain that no free preview is available; do not silently bill instead.
-- Read `trial_preview` from both submission text and the retrieved task result.
+- There is no free dubbing preview at the moment, and the free credit for new
+  accounts does not cover `dubbing`. For a free-only request, say so and do not
+  submit a job; do not silently bill instead.
+- Older tasks that ran as a free preview carry `trial_preview`.
   Use `preview_seconds`, `source_duration_seconds`, and `trimmed` to label the
   actual preview. Do not say 45 seconds remain unless the source is 60 seconds.
 - `full_video_cost_usd`, when present, describes the full source, not the
