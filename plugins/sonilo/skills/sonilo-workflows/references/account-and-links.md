@@ -1,13 +1,17 @@
 # Account status and links
 
-## Answer balance and trial questions
+## Answer balance and free-credit questions
 
 - `get_account_services` supplies available services and, when present,
-  `trial[service].granted`, `used`, and `remaining`. Name the service when
-  reporting counts; a music trial does not cover a different endpoint.
-- An absent or null `trial` does not mean zero balance or unlimited free use.
-  A missing service entry does not establish a free trial. Zero trial runs
-  does not establish zero paid balance; existing paid access may still work.
+  `trial[service]` with `granted`, `used`, and `remaining` free calls. Free
+  calls are not offered at the moment, so `remaining` is normally 0. That does
+  not establish that a call will fail or that the balance is zero; the call is
+  paid from the balance. Never refuse an authorized request because of it.
+- New accounts get $1 in free credit for signing up with a verified email, no
+  card needed. It is part of `cash_balance`. Until money is added, it works for
+  music and sound effects, including audio ducking, but not for `dubbing`,
+  `generate_video_subtitles`, or `analyze_video`. Never promise a user that
+  their account has it; report the returned balance.
 - `get_usage` supplies requests, durations, and spending for its date range.
   `summary.total_cost` is spending, never the remaining cash or credit balance.
 - `get_account_services` also returns `cash_balance` as a decimal string and
@@ -18,21 +22,22 @@
   deposit or convert dollars into invented credits or generation counts.
 - Check that both balance and currency are present and valid. `"0.0000"` is
   a known zero; missing, null, or invalid balance data is unavailable, not zero.
-  If an older connected response lacks these fields, report the available
-  trial data and explain that the balance was not returned.
+  If an older connected response lacks these fields, explain that the balance
+  was not returned.
 - This is the authenticated account's balance at query time, not a reserved
   amount or authorization for another generation. Zero cash does not establish
-  that generation is unavailable: trials or invoiced billing may still apply.
-  Billing mode is not returned; do not infer it from cash or trial fields.
+  that generation is unavailable: invoiced billing may still apply.
+  Billing mode is not returned; do not infer it from the returned fields.
   Let the generation service enforce billing for an authorized request.
 
 ## Insufficient credits and returning users
 
-- Distinguish `trial_exhausted`, `insufficient_balance`, unavailable service,
-  authentication failure, and a failed generation. Do not describe every
+- Distinguish `insufficient_balance`, `free_credit_model` (the free credit for
+  new accounts does not cover this tool), `trial_exhausted`, unavailable
+  service, authentication failure, and a failed generation. Do not describe every
   failure as exhausted credits.
 - After a confirmed credit rejection, refresh `get_account_services` once
-  to report current balance and the relevant trial count. If lookup fails,
+  to report the current balance. If lookup fails,
   keep the original error and say balance is unavailable; do not fabricate
   zero or keep retrying. The read-only refresh does not restart generation.
 - For a confirmed rejection before task creation, say generation did not start.
@@ -49,11 +54,12 @@
 - If prior context is missing, ask for the source file, URL, or task ID. Do not claim
   persistent cross-conversation memory or ask the user to repeat known inputs.
 
-## Balance and free-trial help
+## Balance and free-credit help
 
-- After an actual `insufficient_balance` or `trial_exhausted` rejection, add
-  one link to the published **Balance and free trials** guide below. Also use
-  it when the user asks how balance or trial limits work. Explain the actual
+- After an actual `insufficient_balance`, `free_credit_model`, or
+  `trial_exhausted` rejection, add one link to the published **Balance and free
+  credit** guide below. Also use it when the user asks how balance or the free
+  credit works. Explain the actual
   error first; do not append the link to every successful generation.
 - Use the conversation language, not a guessed location. For Traditional
   Chinese use `zh-HK`, for Simplified Chinese use `zh`. For other unsupported
@@ -76,8 +82,8 @@
 - The guide is a public explanation, not an account lookup. Do not put
   balances, account IDs, media URLs, task IDs, or credentials in its URL.
   Do not claim it displays the user's live balance or updates their account.
-- Link to the explanation with labels such as “Balance and free trials” or
-  “余额与免费试用”. Do not describe the link as a payment button. After the
+- Link to the explanation with labels such as “Balance and free credit” or
+  “余额与免费额度”. Do not describe the link as a payment button. After the
   user reports an account update and asks to continue, follow the task-check
   flow above.
 - Authentication errors require reconnecting the Platform account; service
